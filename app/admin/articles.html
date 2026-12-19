@@ -1,0 +1,85 @@
+{% extends 'admin/base.html' %}
+
+{% block title %}Xəbərlər{% endblock %}
+{% block heading %}Xəbərlər{% endblock %}
+{% block actions %}
+  <a class="btn btn--primary" href="{{ url_for('admin.article_new') }}">+ Yeni xəbər</a>
+{% endblock %}
+
+{% block content %}
+<div class="toolbar">
+  <form method="get" class="filters">
+    <input type="search" name="q" value="{{ search }}" placeholder="Başlıq üzrə axtar">
+    <select name="status">
+      <option value="">Bütün statuslar</option>
+      <option value="published" {{ 'selected' if status == 'published' }}>Dərc olunub</option>
+      <option value="draft" {{ 'selected' if status == 'draft' }}>Qaralama</option>
+    </select>
+    <select name="kateqoriya">
+      <option value="">Bütün kateqoriyalar</option>
+      {% for c in categories %}
+      <option value="{{ c.id }}" {{ 'selected' if category_id == c.id }}>{{ c.name }}</option>
+      {% endfor %}
+    </select>
+    <button class="btn" type="submit">Filtr</button>
+  </form>
+  <span class="hint">Cəmi: {{ pager.total }}</span>
+</div>
+
+<div class="table-wrap">
+  <table>
+    <thead>
+      <tr>
+        <th>Şəkil</th>
+        <th>Başlıq</th>
+        <th>Kateqoriya</th>
+        <th>Status</th>
+        <th>Tarix</th>
+        <th>Baxış</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for a in pager.items %}
+      <tr>
+        <td>
+          {% if a.cover_id %}
+          <img class="thumb" src="{{ url_for('public.media', media_id=a.cover_id) }}" alt="" loading="lazy">
+          {% else %}
+          <span class="thumb thumb--empty"></span>
+          {% endif %}
+        </td>
+        <td>
+          <a href="{{ url_for('admin.article_edit', article_id=a.id) }}"><strong>{{ a.title }}</strong></a>
+          {% if a.is_featured %}<span class="badge badge--feat">Hero</span>{% endif %}
+        </td>
+        <td><span class="dot" style="--c:{{ a.category.color }}"></span>{{ a.category.name }}</td>
+        <td>
+          <span class="badge {{ 'badge--pub' if a.status == 'published' else 'badge--draft' }}">{{ 'Dərc olunub' if a.status == 'published' else 'Qaralama' }}</span>
+        </td>
+        <td>{{ a.published_at|az_date }}</td>
+        <td>{{ a.views }}</td>
+        <td class="actions">
+          <a class="btn btn--sm" href="{{ url_for('admin.article_edit', article_id=a.id) }}">Düzəlt</a>
+          <a class="btn btn--sm btn--ghost" href="{{ url_for('admin.article_preview', article_id=a.id) }}" target="_blank">Önizləmə</a>
+          <form method="post" action="{{ url_for('admin.article_delete', article_id=a.id) }}" onsubmit="return confirm('Bu xəbəri silmək istədiyinizə əminsiniz?')">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button class="btn btn--sm btn--danger" type="submit">Sil</button>
+          </form>
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="7" class="empty-cell">Xəbər tapılmadı.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+{% if pager.pages > 1 %}
+<nav class="pager" aria-label="Səhifələmə">
+  {% if pager.has_prev %}<a href="{{ url_for('admin.articles', page=pager.page - 1, status=status, kateqoriya=category_id, q=search) }}">← Əvvəlki</a>{% endif %}
+  <span>{{ pager.page }} / {{ pager.pages }}</span>
+  {% if pager.has_next %}<a href="{{ url_for('admin.articles', page=pager.page + 1, status=status, kateqoriya=category_id, q=search) }}">Növbəti →</a>{% endif %}
+</nav>
+{% endif %}
+{% endblock %}

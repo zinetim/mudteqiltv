@@ -1,0 +1,93 @@
+{% extends 'admin/base.html' %}
+
+{% block title %}Tənzimləmələr{% endblock %}
+{% block heading %}Tənzimləmələr{% endblock %}
+
+{% block content %}
+<div class="two-col">
+  <form method="post" enctype="multipart/form-data" class="panel">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+    <h2>Sayt və logo</h2>
+    <div class="logo-row">
+      <div class="logo-preview"><img src="{{ site_logo }}" alt="Mövcud logo"></div>
+      <div class="logo-fields">
+        <label class="field"><span>Yeni logo</span>
+          <input type="file" name="logo" accept="image/*">
+        </label>
+        <p class="hint">PNG (şəffaf fon) tövsiyə olunur. Yüklənəndə avtomatik optimallaşdırılır.</p>
+        {% if site.logo_id %}
+        <label class="check"><input type="checkbox" name="remove_logo"> Logonu sil (standart logo qalsın)</label>
+        {% endif %}
+      </div>
+    </div>
+
+    <label class="field"><span>Sayt adı *</span>
+      <input name="site_name" value="{{ site.site_name }}" required maxlength="120">
+    </label>
+    <label class="field"><span>Slogan</span>
+      <input name="site_tagline" value="{{ site.site_tagline }}" maxlength="160">
+    </label>
+    <label class="field"><span>Sayt təsviri (meta description)</span>
+      <textarea name="site_description" rows="3" maxlength="300">{{ site.site_description }}</textarea>
+      <small class="hint">Google-da ana səhifənin təsviri kimi görünür — 120–160 simvol ideal.</small>
+    </label>
+    <label class="field"><span>Footer mətni</span>
+      <input name="footer_text" value="{{ site.footer_text }}" maxlength="200">
+    </label>
+    <label class="field"><span>Əlaqə e-poçtu</span>
+      <input type="email" name="contact_email" value="{{ site.contact_email }}">
+    </label>
+
+    <h2>Sosial şəbəkələr</h2>
+    <div class="two-col">
+      <label class="field"><span>Facebook</span>
+        <input type="url" name="facebook_url" value="{{ site.facebook_url }}" placeholder="https://…">
+      </label>
+      <label class="field"><span>YouTube</span>
+        <input type="url" name="youtube_url" value="{{ site.youtube_url }}" placeholder="https://…">
+      </label>
+      <label class="field"><span>Instagram</span>
+        <input type="url" name="instagram_url" value="{{ site.instagram_url }}" placeholder="https://…">
+      </label>
+      <label class="field"><span>Telegram</span>
+        <input type="url" name="telegram_url" value="{{ site.telegram_url }}" placeholder="https://…">
+      </label>
+    </div>
+
+    <h2>SEO və analitika</h2>
+    <label class="field"><span>Google Search Console doğrulama kodu</span>
+      <input name="google_verification" value="{{ site.google_verification }}" placeholder="meta teqindəki content dəyəri">
+    </label>
+    <label class="field"><span>Google Analytics ID</span>
+      <input name="ga_id" value="{{ site.ga_id }}" placeholder="G-XXXXXXXXXX">
+    </label>
+
+    <button class="btn btn--primary" type="submit">Tənzimləmələri yadda saxla</button>
+  </form>
+
+  <div>
+    <form method="post" action="{{ url_for('admin.change_password') }}" class="panel">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <h2>Admin parolu</h2>
+      <label class="field"><span>Cari parol</span>
+        <input type="password" name="current_password" required autocomplete="current-password">
+      </label>
+      <label class="field"><span>Yeni parol (ən azı 8 simvol)</span>
+        <input type="password" name="new_password" required minlength="8" autocomplete="new-password">
+      </label>
+      <button class="btn" type="submit">Parolu dəyiş</button>
+    </form>
+
+    <section class="panel">
+      <h2>SEO yoxlama siyahısı</h2>
+      <ul class="checklist">
+        <li>Sayt təsvirini və hər xəbərin SEO başlığını/təsvirini doldurun.</li>
+        <li>Hər şəklin alt mətnini yazın (başlıq şəkli və mətn daxilindəki şəkillər).</li>
+        <li>Google Search Console-da <code>{{ config.SITE_URL }}/sitemap.xml</code> ünvanını göndərin.</li>
+        <li>Doğrulama kodunu yuxarıdakı “SEO və analitika” bölməsinə yazın.</li>
+      </ul>
+    </section>
+  </div>
+</div>
+{% endblock %}

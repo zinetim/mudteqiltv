@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="az">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>{% block title %}Admin{% endblock %} · {{ site.site_name }}</title>
+  <link rel="icon" href="{{ url_for('static', filename='img/logo.svg') }}" type="image/svg+xml">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
+  {% block head %}{% endblock %}
+</head>
+<body class="admin">
+
+{% if session.admin_id %}
+<aside class="sidebar" id="sidebar">
+  <a class="sidebar__brand" href="{{ url_for('admin.dashboard') }}">
+    <img src="{{ site_logo }}" alt="">
+    <span>Admin</span>
+  </a>
+  <nav>
+    <a href="{{ url_for('admin.dashboard') }}" class="{{ 'on' if request.endpoint == 'admin.dashboard' }}">Panel</a>
+    <a href="{{ url_for('admin.articles') }}" class="{{ 'on' if request.endpoint in ('admin.articles', 'admin.article_new', 'admin.article_edit') }}">Xəbərlər</a>
+    <a href="{{ url_for('admin.categories') }}" class="{{ 'on' if request.endpoint and request.endpoint.startswith('admin.categor') }}">Kateqoriyalar</a>
+    <a href="{{ url_for('admin.settings') }}" class="{{ 'on' if request.endpoint == 'admin.settings' }}">Tənzimləmələr</a>
+  </nav>
+  <div class="sidebar__foot">
+    <a href="{{ url_for('public.index') }}" target="_blank" rel="noopener">Saytı aç ↗</a>
+    <form method="post" action="{{ url_for('admin.logout') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button class="sidebar__logout" type="submit">Çıxış</button>
+    </form>
+  </div>
+</aside>
+{% endif %}
+
+<div class="admin-main{% if not session.admin_id %} admin-main--full{% endif %}">
+  {% if session.admin_id %}
+  <header class="admin-top">
+    <button class="menu-btn" type="button" aria-label="Menyunu aç">☰</button>
+    <h1>{% block heading %}{% endblock %}</h1>
+    <div class="admin-actions">{% block actions %}{% endblock %}</div>
+  </header>
+  {% endif %}
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+    <div class="flashes">
+      {% for cat, msg in messages %}
+      <div class="flash flash--{{ cat }}" role="status">{{ msg }}</div>
+      {% endfor %}
+    </div>
+    {% endif %}
+  {% endwith %}
+
+  <main class="admin-content">
+    {% block content %}{% endblock %}
+  </main>
+</div>
+
+<script src="{{ url_for('static', filename='js/admin.js') }}" defer></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>
