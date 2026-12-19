@@ -1,0 +1,29 @@
+{% macro cover(a) -%}
+  {% if a.cover_id %}
+    <img src="{{ url_for('public.media', media_id=a.cover_id) }}" alt="{{ a.cover_alt or a.title }}" width="{{ a.cover.width }}" height="{{ a.cover.height }}" loading="lazy" decoding="async">
+  {% else %}
+    <span class="noimg" aria-hidden="true">{{ a.category.name[:1] }}</span>
+  {% endif %}
+{%- endmacro %}
+
+{% macro card(a) -%}
+<article class="card">
+  <a class="card__img" href="{{ url_for('public.article', slug=a.slug) }}" tabindex="-1" aria-hidden="true">{{ cover(a) }}</a>
+  <div class="card__body">
+    <span class="tag" style="--c:{{ a.category.color }}">{{ a.category.name }}</span>
+    <h3 class="card__title"><a href="{{ url_for('public.article', slug=a.slug) }}">{{ a.title }}</a></h3>
+    {% if a.excerpt %}<p class="card__excerpt">{{ a.excerpt }}</p>{% endif %}
+    <time datetime="{{ a.published_at|iso }}">{{ a.published_at|az_date }}</time>
+  </div>
+</article>
+{%- endmacro %}
+
+{% macro paginate(p, endpoint, extra={}) -%}
+{% if p.pages > 1 %}
+<nav class="pager" aria-label="Səhifələmə">
+  {% if p.has_prev %}<a rel="prev" href="{{ url_for(endpoint, page=p.page - 1, **extra) }}">← Əvvəlki</a>{% endif %}
+  <span>{{ p.page }} / {{ p.pages }}</span>
+  {% if p.has_next %}<a rel="next" href="{{ url_for(endpoint, page=p.page + 1, **extra) }}">Növbəti →</a>{% endif %}
+</nav>
+{% endif %}
+{%- endmacro %}

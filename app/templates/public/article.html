@@ -1,0 +1,69 @@
+{% extends 'public/base.html' %}
+{% from 'public/_macros.html' import card %}
+
+{% block title %}{{ article.meta_title }} | {{ site.site_name }}{% endblock %}
+{% block description %}{{ article.meta_description or site.site_description }}{% endblock %}
+{% block canonical %}{{ config.SITE_URL }}{{ url_for('public.article', slug=article.slug) }}{% endblock %}
+{% block robots %}{{ 'noindex,nofollow' if preview else 'index,follow,max-image-preview:large' }}{% endblock %}
+{% block og_type %}article{% endblock %}
+{% block og_image %}{% if article.cover_id %}<meta property="og:image" content="{{ config.SITE_URL }}{{ url_for('public.media', media_id=article.cover_id) }}">{% endif %}{% endblock %}
+
+{% block head %}
+  {% if schema %}<script type="application/ld+json">{{ schema }}</script>{% endif %}
+{% endblock %}
+
+{% block content %}
+{% set article_url = config.SITE_URL ~ url_for('public.article', slug=article.slug) %}
+
+{% if preview %}
+<div class="preview-banner">Önizləmə rejimi — bu xəbər hələ ictimai olaraq görünmür.</div>
+{% endif %}
+
+<div class="container">
+  <nav class="breadcrumbs" aria-label="Naviqasiya">
+    <a href="{{ url_for('public.index') }}">Ana səhifə</a> /
+    <a href="{{ url_for('public.category', slug=article.category.slug) }}">{{ article.category.name }}</a>
+  </nav>
+
+  <div class="layout">
+    <article class="article__main">
+      <header class="article__head">
+        <span class="tag" style="--c:{{ article.category.color }}">{{ article.category.name }}</span>
+        <h1>{{ article.title }}</h1>
+        {% if article.excerpt %}<p class="lead">{{ article.excerpt }}</p>{% endif %}
+        <div class="meta">
+          <time datetime="{{ article.published_at|iso }}">{{ article.published_at|az_date }}</time>
+          <span>{{ article.views }} baxış</span>
+        </div>
+      </header>
+
+      {% if article.cover_id %}
+      <figure class="cover">
+        <img src="{{ url_for('public.media', media_id=article.cover_id) }}" alt="{{ article.cover_alt or article.title }}" width="{{ article.cover.width }}" height="{{ article.cover.height }}" fetchpriority="high">
+      </figure>
+      {% endif %}
+
+      <div class="prose">{{ article.body|safe }}</div>
+
+      <div class="share">
+        <span>Paylaş:</span>
+        <a href="https://www.facebook.com/sharer/sharer.php?u={{ article_url|urlencode }}" target="_blank" rel="noopener">Facebook</a>
+        <a href="https://twitter.com/intent/tweet?url={{ article_url|urlencode }}&amp;text={{ article.title|urlencode }}" target="_blank" rel="noopener">X</a>
+        <a href="https://t.me/share/url?url={{ article_url|urlencode }}&amp;text={{ article.title|urlencode }}" target="_blank" rel="noopener">Telegram</a>
+        <a href="https://wa.me/?text={{ (article.title ~ ' ' ~ article_url)|urlencode }}" target="_blank" rel="noopener">WhatsApp</a>
+      </div>
+    </article>
+
+    {% include 'public/_aside.html' %}
+  </div>
+
+  {% if related %}
+  <section class="related">
+    <h2 class="section-title">Oxşar xəbərlər</h2>
+    <div class="grid">
+      {% for r in related %}{{ card(r) }}{% endfor %}
+    </div>
+  </section>
+  {% endif %}
+</div>
+{% endblock %}

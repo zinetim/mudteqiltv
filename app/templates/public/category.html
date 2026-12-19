@@ -1,0 +1,30 @@
+{% extends 'public/base.html' %}
+{% from 'public/_macros.html' import card, paginate %}
+
+{% block title %}{{ category.name }} — son xəbərlər | {{ site.site_name }}{% endblock %}
+{% block description %}{{ category.name }} kateqoriyasında son xəbərlər və yeniliklər — {{ site.site_name }}.{% endblock %}
+
+{% block content %}
+<div class="container">
+  <header class="page-head" style="--c:{{ category.color }}">
+    <nav class="breadcrumbs" aria-label="Naviqasiya">
+      <a href="{{ url_for('public.index') }}">Ana səhifə</a> / <span>{{ category.name }}</span>
+    </nav>
+    <h1><span class="dot"></span>{{ category.name }}</h1>
+  </header>
+
+  <div class="layout">
+    <div class="main">
+      {% if pager.items %}
+      <div class="grid">
+        {% for a in pager.items %}{{ card(a) }}{% endfor %}
+      </div>
+      {{ paginate(pager, 'public.category', {'slug': category.slug}) }}
+      {% else %}
+      <p class="empty">Bu kateqoriyada hələ xəbər yoxdur.</p>
+      {% endif %}
+    </div>
+    {% include 'public/_aside.html' %}
+  </div>
+</div>
+{% endblock %}

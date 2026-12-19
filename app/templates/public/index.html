@@ -1,1 +1,37 @@
+{% extends 'public/base.html' %}
+{% from 'public/_macros.html' import card, paginate %}
 
+{% block content %}
+<h1 class="visually-hidden">{{ site.site_name }} — son xəbərlər</h1>
+<div class="container layout">
+  <div class="main">
+    {% if featured %}
+    <article class="hero">
+      <a class="hero__img" href="{{ url_for('public.article', slug=featured.slug) }}" tabindex="-1" aria-hidden="true">
+        {% if featured.cover_id %}
+        <img src="{{ url_for('public.media', media_id=featured.cover_id) }}" alt="{{ featured.cover_alt or featured.title }}" width="{{ featured.cover.width }}" height="{{ featured.cover.height }}" fetchpriority="high">
+        {% endif %}
+      </a>
+      <div class="hero__body">
+        <span class="tag" style="--c:{{ featured.category.color }}">{{ featured.category.name }}</span>
+        <h2><a href="{{ url_for('public.article', slug=featured.slug) }}">{{ featured.title }}</a></h2>
+        {% if featured.excerpt %}<p>{{ featured.excerpt }}</p>{% endif %}
+        <time datetime="{{ featured.published_at|iso }}">{{ featured.published_at|az_date }}</time>
+      </div>
+    </article>
+    {% endif %}
+
+    <h2 class="section-title">Son xəbərlər</h2>
+    {% if pager.items %}
+    <div class="grid">
+      {% for a in pager.items %}{{ card(a) }}{% endfor %}
+    </div>
+    {{ paginate(pager, 'public.index') }}
+    {% else %}
+    <p class="empty">Hələ dərc olunmuş xəbər yoxdur. Tezliklə yeniliklər olacaq.</p>
+    {% endif %}
+  </div>
+
+  {% include 'public/_aside.html' %}
+</div>
+{% endblock %}

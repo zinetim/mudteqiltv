@@ -1,0 +1,20 @@
+<aside class="aside" aria-label="Yan panel">
+  <section class="box">
+    <h2 class="box__title">Ən çox oxunanlar</h2>
+    <ol class="popular">
+      {% for a in popular_articles(5) %}
+      <li><a href="{{ url_for('public.article', slug=a.slug) }}">{{ a.title }}</a><small>{{ a.views }} baxış</small></li>
+      {% else %}
+      <li class="none">Hələ məlumat yoxdur.</li>
+      {% endfor %}
+    </ol>
+  </section>
+  <section class="box">
+    <h2 class="box__title">Kateqoriyalar</h2>
+    <ul class="catlist">
+      {% for c in nav_categories %}
+      <li><a href="{{ url_for('public.category', slug=c.slug) }}">{{ c.name }}</a></li>
+      {% endfor %}
+    </ul>
+  </section>
+</aside>

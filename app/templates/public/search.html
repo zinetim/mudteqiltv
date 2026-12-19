@@ -1,0 +1,30 @@
+{% extends 'public/base.html' %}
+{% from 'public/_macros.html' import card, paginate %}
+
+{% block title %}{% if q %}“{{ q }}” — axtarış nəticələri{% else %}Axtarış{% endif %} | {{ site.site_name }}{% endblock %}
+{% block robots %}noindex,follow{% endblock %}
+
+{% block content %}
+<div class="container">
+  <header class="page-head">
+    <h1>{% if q %}Axtarış: “{{ q }}”{% else %}Xəbər axtarışı{% endif %}</h1>
+    {% if pager %}<p class="hint">{{ pager.total }} nəticə tapıldı</p>{% endif %}
+  </header>
+
+  <div class="layout">
+    <div class="main">
+      {% if pager and pager.items %}
+        <div class="grid">
+          {% for a in pager.items %}{{ card(a) }}{% endfor %}
+        </div>
+        {{ paginate(pager, 'public.search', {'q': q}) }}
+      {% elif q %}
+        <p class="empty">Heç bir nəticə tapılmadı. Başqa sözlərlə cəhd edin.</p>
+      {% else %}
+        <p class="empty">Axtarmaq istədiyiniz sözü yuxarıdakı xanaya yazın.</p>
+      {% endif %}
+    </div>
+    {% include 'public/_aside.html' %}
+  </div>
+</div>
+{% endblock %}
