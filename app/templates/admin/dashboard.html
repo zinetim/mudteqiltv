@@ -1,0 +1,44 @@
+{% extends 'admin/base.html' %}
+
+{% block title %}Panel{% endblock %}
+{% block heading %}Panel{% endblock %}
+{% block actions %}
+  <a class="btn btn--primary" href="{{ url_for('admin.article_new') }}">+ Yeni xəbər</a>
+{% endblock %}
+
+{% block content %}
+<div class="stats">
+  <div class="stat" style="--c:#0b5394"><b>{{ stats.articles }}</b><span>Cəmi xəbər</span></div>
+  <div class="stat" style="--c:#2e7d32"><b>{{ stats.published }}</b><span>Dərc olunub</span></div>
+  <div class="stat" style="--c:#ef6c00"><b>{{ stats.drafts }}</b><span>Qaralama</span></div>
+  <div class="stat" style="--c:#6a1b9a"><b>{{ stats.categories }}</b><span>Aktiv kateqoriya</span></div>
+  <div class="stat" style="--c:#e63946"><b>{{ '{:,}'.format(stats.views) }}</b><span>Ümumi baxış</span></div>
+  <div class="stat" style="--c:#00838f"><b>{{ stats.media }}</b><span>Yüklənmiş şəkil</span></div>
+</div>
+
+<div class="two-col">
+  <section class="panel">
+    <h2>Son yenilənən xəbərlər</h2>
+    {% for a in latest %}
+    <div class="mini">
+      <a href="{{ url_for('admin.article_edit', article_id=a.id) }}">{{ a.title }}</a>
+      <span class="badge {{ 'badge--pub' if a.status == 'published' else 'badge--draft' }}">{{ 'Dərc olunub' if a.status == 'published' else 'Qaralama' }}</span>
+    </div>
+    {% else %}
+    <p class="hint">Hələ xəbər yoxdur.</p>
+    {% endfor %}
+  </section>
+
+  <section class="panel">
+    <h2>Ən çox oxunan xəbərlər</h2>
+    {% for a in top %}
+    <div class="mini">
+      <a href="{{ url_for('admin.article_edit', article_id=a.id) }}">{{ a.title }}</a>
+      <span class="hint">{{ a.views }} baxış</span>
+    </div>
+    {% else %}
+    <p class="hint">Hələ məlumat yoxdur.</p>
+    {% endfor %}
+  </section>
+</div>
+{% endblock %}
